@@ -75,7 +75,7 @@ h1 { margin-bottom: 10px; font-size: 22px; color: #ffd479; }
   transition: background .12s, transform .1s, border-color .12s;
 }
 .cell:active { transform: scale(.93); }
-.cell.next { border-color: #ffd479; }
+
 
 /* Подмигивание при правильном нажатии — без постоянного окрашивания */
 .cell.blink {
