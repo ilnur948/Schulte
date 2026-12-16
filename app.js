@@ -25,8 +25,6 @@
   let cells = [];
 
   const STORAGE_KEY = 'schulte_settings_v1';
-
-  // Максимальный размер для букв (в LETTERS 32 буквы, 6×6 = 36 — не хватает)
   const LETTERS_MAX_SIZE = 5;
 
   // ---------- Настройки ----------
@@ -39,7 +37,6 @@
       if (s.mode) modeSel.value = s.mode;
       if (s.type) typeSel.value = s.type;
     } catch (e) { /* ignore */ }
-    // После загрузки — привести размер в соответствие с типом
     enforceSizeForType();
   }
 
@@ -53,7 +50,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  // Ограничение размера для букв: блокируем опции > 5 и сбрасываем значение
+  // ---------- Ограничение размера для букв ----------
   function enforceSizeForType() {
     const isLetters = typeSel.value === 'letters';
     const options = Array.from(sizeSel.options);
@@ -89,19 +86,27 @@
     }
   }
 
+  // Ожидаемое значение: цифра или буква — строго по типу
   function expectedValue() {
-    return typeSel.value === 'letters' ? LETTERS[nextIndex] : nextIndex + 1;
+    if (typeSel.value === 'letters') {
+      return LETTERS[nextIndex];
+    }
+    return nextIndex + 1; // цифры: 1..total
   }
 
   // ---------- Построение сетки ----------
   function buildValues() {
     const values = [];
+
     if (typeSel.value === 'letters') {
+      // Буквы: первые `total` букв, перемешанные
       values.push(...shuffle(LETTERS.slice(0, total)));
     } else {
+      // Цифры: 1..total, перемешанные
       for (let i = 1; i <= total; i++) values.push(i);
       shuffle(values);
     }
+
     return values;
   }
 
@@ -139,14 +144,15 @@
     nextLabel.textContent = nextIndex < total ? expectedValue() : '—';
     cells.forEach(c => c.el.classList.remove('next'));
     if (nextIndex < total) {
-      const c = cells.find(x => x.value === expectedValue());
+      const exp = expectedValue();
+      const c = cells.find(x => x.value === exp);
       if (c) c.el.classList.add('next');
     }
   }
 
   function blinkCell(el) {
     el.classList.remove('blink');
-    void el.offsetWidth; // перезапуск анимации
+    void el.offsetWidth;
     el.classList.add('blink');
     setTimeout(() => el.classList.remove('blink'), 300);
   }
@@ -176,6 +182,7 @@
   function tryHit(cell) {
     if (!running || !cell) return;
 
+    // Режим "в любое место доски": не важно, куда нажали — засчитываем ожидаемое
     if (modeSel.value === 'anywhere') {
       const target = cells.find(c => c.value === expectedValue());
       if (!target) return;
@@ -188,6 +195,7 @@
       return;
     }
 
+    // Обычный и shuffle: проверяем именно нажатую клетку
     if (cell.value !== expectedValue()) {
       markError(cell.el);
       return;
@@ -216,7 +224,7 @@
     clearInterval(timerId);
     messageEl.textContent = '';
 
-    // Защита: если буквы и размер > 5 — принудительно 5
+    // Защита: для букв размер не больше 5
     enforceSizeForType();
 
     total = parseInt(sizeSel.value, 10) ** 2;
@@ -263,7 +271,6 @@
 
   [sizeSel, modeSel, typeSel].forEach(el => {
     el.addEventListener('change', () => {
-      // При смене типа — сначала ограничить размер, потом сохранить и стартовать
       enforceSizeForType();
       saveSettings();
       start();
