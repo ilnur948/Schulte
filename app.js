@@ -26,6 +26,9 @@
 
   const STORAGE_KEY = 'schulte_settings_v1';
 
+  // Максимальный размер для букв (в LETTERS 32 буквы, 6×6 = 36 — не хватает)
+  const LETTERS_MAX_SIZE = 5;
+
   // ---------- Настройки ----------
   function loadSettings() {
     try {
@@ -36,6 +39,8 @@
       if (s.mode) modeSel.value = s.mode;
       if (s.type) typeSel.value = s.type;
     } catch (e) { /* ignore */ }
+    // После загрузки — привести размер в соответствие с типом
+    enforceSizeForType();
   }
 
   function saveSettings() {
@@ -46,6 +51,27 @@
         type: typeSel.value
       }));
     } catch (e) { /* ignore */ }
+  }
+
+  // Ограничение размера для букв: блокируем опции > 5 и сбрасываем значение
+  function enforceSizeForType() {
+    const isLetters = typeSel.value === 'letters';
+    const options = Array.from(sizeSel.options);
+
+    options.forEach(opt => {
+      const val = parseInt(opt.value, 10);
+      if (isLetters && val > LETTERS_MAX_SIZE) {
+        opt.disabled = true;
+        opt.hidden = true;
+      } else {
+        opt.disabled = false;
+        opt.hidden = false;
+      }
+    });
+
+    if (isLetters && parseInt(sizeSel.value, 10) > LETTERS_MAX_SIZE) {
+      sizeSel.value = String(LETTERS_MAX_SIZE);
+    }
   }
 
   // ---------- Утилиты ----------
@@ -149,7 +175,7 @@
 
   function tryHit(cell) {
     if (!running || !cell) return;
-    // В режиме "anywhere" ищем клетку с ожидаемым значением по всей доске
+
     if (modeSel.value === 'anywhere') {
       const target = cells.find(c => c.value === expectedValue());
       if (!target) return;
@@ -162,7 +188,6 @@
       return;
     }
 
-    // Обычный и shuffle-режимы: нажатие на конкретную клетку
     if (cell.value !== expectedValue()) {
       markError(cell.el);
       return;
@@ -178,9 +203,7 @@
   }
 
   function shuffleRemaining() {
-    const remaining = cells.filter(c => c.value !== undefined && !c.done);
-    // Исключаем уже найденные (у них value = null)
-    const active = cells.filter(c => c.value !== null);
+    const active = cells.filter(c => c.value !== null && c.value !== undefined);
     const values = shuffle(active.map(c => c.value));
     active.forEach((c, i) => {
       c.value = values[i];
@@ -192,6 +215,10 @@
   function start() {
     clearInterval(timerId);
     messageEl.textContent = '';
+
+    // Защита: если буквы и размер > 5 — принудительно 5
+    enforceSizeForType();
+
     total = parseInt(sizeSel.value, 10) ** 2;
     nextIndex = 0;
     errors = 0;
@@ -210,7 +237,6 @@
   // ---------- Ввод ----------
   gridEl.addEventListener('click', (e) => {
     if (modeSel.value === 'anywhere') {
-      // В этом режиме достаточно любого тапа по доске
       if (!running) return;
       const target = cells.find(c => c.value === expectedValue());
       if (target) tryHit(target);
@@ -237,6 +263,8 @@
 
   [sizeSel, modeSel, typeSel].forEach(el => {
     el.addEventListener('change', () => {
+      // При смене типа — сначала ограничить размер, потом сохранить и стартовать
+      enforceSizeForType();
       saveSettings();
       start();
     });
@@ -246,8 +274,7 @@
 
   // ---------- Версия и проверка обновлений ----------
   function showVersion() {
-    const v = window.APP_VERSION || '—';
-    versionLabel.textContent = v;
+    versionLabel.textContent = window.APP_VERSION || '—';
   }
 
   async function checkUpdates() {
@@ -265,7 +292,6 @@
       await reg.update();
       if (reg.waiting) {
         updateMsg.textContent = 'Доступно обновление. Нажмите «Обновить», чтобы применить.';
-        // Показываем кнопку применения
         const applyBtn = document.createElement('button');
         applyBtn.className = 'btn';
         applyBtn.textContent = 'Обновить';
@@ -284,7 +310,6 @@
 
   checkUpdateBtn.addEventListener('click', checkUpdates);
 
-  // Применение обновления после SKIP_WAITING
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       window.location.reload();
@@ -296,15 +321,11 @@
   showVersion();
   start();
 
-  // Регистрация SW
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { scope: './' })
-        .then(reg => {
-          // Проверка обновлений при запуске (но без автообновления)
-          reg.update();
-        })
-        .catch(() => { /* офлайн-режим или ошибка — игнорируем */ });
+        .then(reg => { reg.update(); })
+        .catch(() => { /* ignore */ });
     });
   }
 })();
