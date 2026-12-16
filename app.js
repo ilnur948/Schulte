@@ -86,12 +86,11 @@
     }
   }
 
-  // Ожидаемое значение: цифра или буква — строго по типу
   function expectedValue() {
     if (typeSel.value === 'letters') {
       return LETTERS[nextIndex];
     }
-    return nextIndex + 1; // цифры: 1..total
+    return nextIndex + 1;
   }
 
   // ---------- Построение сетки ----------
@@ -99,10 +98,8 @@
     const values = [];
 
     if (typeSel.value === 'letters') {
-      // Буквы: первые `total` букв, перемешанные
       values.push(...shuffle(LETTERS.slice(0, total)));
     } else {
-      // Цифры: 1..total, перемешанные
       for (let i = 1; i <= total; i++) values.push(i);
       shuffle(values);
     }
@@ -140,14 +137,9 @@
   }
 
   // ---------- Игровая логика ----------
+  // Только обновляет текстовую подпись "Следующее". Никакой подсветки клеток.
   function updateNext() {
     nextLabel.textContent = nextIndex < total ? expectedValue() : '—';
-    cells.forEach(c => c.el.classList.remove('next'));
-    if (nextIndex < total) {
-      const exp = expectedValue();
-      const c = cells.find(x => x.value === exp);
-      if (c) c.el.classList.add('next');
-    }
   }
 
   function blinkCell(el) {
@@ -182,7 +174,7 @@
   function tryHit(cell) {
     if (!running || !cell) return;
 
-    // Режим "в любое место доски": не важно, куда нажали — засчитываем ожидаемое
+    // Режим "в любое место доски"
     if (modeSel.value === 'anywhere') {
       const target = cells.find(c => c.value === expectedValue());
       if (!target) return;
@@ -195,7 +187,7 @@
       return;
     }
 
-    // Обычный и shuffle: проверяем именно нажатую клетку
+    // Обычный и shuffle: проверяем нажатую клетку
     if (cell.value !== expectedValue()) {
       markError(cell.el);
       return;
@@ -224,7 +216,6 @@
     clearInterval(timerId);
     messageEl.textContent = '';
 
-    // Защита: для букв размер не больше 5
     enforceSizeForType();
 
     total = parseInt(sizeSel.value, 10) ** 2;
