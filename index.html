@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1d29">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Шульте">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231a1d29'/><rect x='18' y='18' width='64' height='64' rx='10' fill='none' stroke='%23ffd479' stroke-width='6'/><circle cx='38' cy='38' r='6' fill='%23ffd479'/><circle cx='62' cy='62' r='6' fill='%23ffd479'/></svg>">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Таблица Шульте</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<h1>Таблица Шульте</h1>
+
+<div class="panel">
+  <button class="btn" id="menuBtn" aria-label="Меню">☰ Меню</button>
+  <button class="btn" id="startBtn">Начать</button>
+</div>
+
+<div class="stats">
+  <span>Следующее: <b id="nextLabel">—</b></span>
+  <span>Найдено: <b id="foundLabel">0</b></span>
+  <span>Ошибок: <b id="errLabel">0</b></span>
+  <span>Время: <b id="timeLabel">0.0 с</b></span>
+</div>
+
+<div id="tableWrap">
+  <div id="grid"></div>
+</div>
+
+<div id="message"></div>
+
+<div class="version">Версия: <b id="versionLabel">—</b></div>
+
+<!-- Меню настроек -->
+<div id="menuOverlay" class="overlay hidden" aria-hidden="true">
+  <div class="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <h2 id="menuTitle">Настройки</h2>
+
+    <label class="row">Размер
+      <select id="sizeSel">
+        <option value="4">4×4</option>
+        <option value="5" selected>5×5</option>
+        <option value="6">6×6</option>
+        <option value="7">7×7</option>
+        <option value="8">8×8</option>
+      </select>
+    </label>
+
+    <label class="row">Режим
+      <select id="modeSel">
+        <option value="normal" selected>Обычный (нажатие на цифру)</option>
+        <option value="shuffle">Перемешивание</option>
+        <option value="anywhere">Нажатие в любое место доски</option>
+      </select>
+    </label>
+
+    <label class="row">Тип
+      <select id="typeSel">
+        <option value="digits" selected>Цифры</option>
+        <option value="letters">Буквы</option>
+      </select>
+    </label>
+
+    <div class="menu-actions">
+      <button class="btn" id="checkUpdateBtn">Проверить обновления</button>
+      <button class="btn" id="closeMenuBtn">Закрыть</button>
+    </div>
+
+    <div id="updateMsg" class="update-msg"></div>
+  </div>
+</div>
+
+<script src="version.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
