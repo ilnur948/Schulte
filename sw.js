@@ -1,7 +1,7 @@
 // Service Worker для офлайн-работы.
 // Кэширует все ассеты. Обновление — только вручную через меню.
 
-const CACHE_NAME = 'v1.0.2';
+const CACHE_NAME = 'v1.0.3';
 
 const ASSETS = [
   './',
